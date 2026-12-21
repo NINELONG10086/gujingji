@@ -1,0 +1,77 @@
+{
+  "su-bin.png": {
+    "full": [
+      832,
+      1248
+    ],
+    "alpha_bbox": [
+      228,
+      84,
+      606,
+      1178
+    ],
+    "crop": [
+      220,
+      76,
+      614,
+      1186
+    ],
+    "crop_size": [
+      394,
+      1110
+    ],
+    "opaque_pct": 62.35,
+    "semi_pct": 5.2,
+    "transparent_pct": 32.45
+  },
+  "spirit-zizhen.png": {
+    "full": [
+      832,
+      1248
+    ],
+    "alpha_bbox": [
+      94,
+      104,
+      750,
+      1177
+    ],
+    "crop": [
+      86,
+      96,
+      758,
+      1185
+    ],
+    "crop_size": [
+      672,
+      1089
+    ],
+    "opaque_pct": 38.9,
+    "semi_pct": 15.28,
+    "transparent_pct": 45.82
+  },
+  "ancient-mirror-empty.png": {
+    "full": [
+      1024,
+      1024
+    ],
+    "alpha_bbox": [
+      148,
+      128,
+      896,
+      920
+    ],
+    "crop": [
+      140,
+      120,
+      904,
+      928
+    ],
+    "crop_size": [
+      764,
+      808
+    ],
+    "opaque_pct": 59.43,
+    "semi_pct": 3.18,
+    "transparent_pct": 37.4
+  }
+}

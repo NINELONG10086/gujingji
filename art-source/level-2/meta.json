@@ -1,0 +1,152 @@
+{
+  "li-daughter-1.png": {
+    "full": [
+      832,
+      1248
+    ],
+    "alpha_bbox": [
+      137,
+      124,
+      694,
+      1174
+    ],
+    "crop": [
+      129,
+      116,
+      702,
+      1182
+    ],
+    "crop_size": [
+      573,
+      1066
+    ],
+    "opaque_pct": 25.18,
+    "semi_pct": 3.25,
+    "transparent_pct": 71.57
+  },
+  "li-daughter-2.png": {
+    "full": [
+      832,
+      1248
+    ],
+    "alpha_bbox": [
+      226,
+      120,
+      681,
+      1192
+    ],
+    "crop": [
+      218,
+      112,
+      689,
+      1200
+    ],
+    "crop_size": [
+      471,
+      1088
+    ],
+    "opaque_pct": 23.24,
+    "semi_pct": 2.79,
+    "transparent_pct": 73.97
+  },
+  "li-daughter-3.png": {
+    "full": [
+      832,
+      1248
+    ],
+    "alpha_bbox": [
+      204,
+      124,
+      595,
+      1170
+    ],
+    "crop": [
+      196,
+      116,
+      603,
+      1178
+    ],
+    "crop_size": [
+      407,
+      1062
+    ],
+    "opaque_pct": 24.18,
+    "semi_pct": 2.78,
+    "transparent_pct": 73.05
+  },
+  "spirit-gecko.png": {
+    "full": [
+      1152,
+      864
+    ],
+    "alpha_bbox": [
+      290,
+      86,
+      892,
+      792
+    ],
+    "crop": [
+      282,
+      78,
+      900,
+      800
+    ],
+    "crop_size": [
+      618,
+      722
+    ],
+    "opaque_pct": 9.99,
+    "semi_pct": 10.24,
+    "transparent_pct": 79.76
+  },
+  "spirit-weasel.png": {
+    "full": [
+      1152,
+      864
+    ],
+    "alpha_bbox": [
+      82,
+      240,
+      1071,
+      744
+    ],
+    "crop": [
+      74,
+      232,
+      1079,
+      752
+    ],
+    "crop_size": [
+      1005,
+      520
+    ],
+    "opaque_pct": 18.22,
+    "semi_pct": 8.71,
+    "transparent_pct": 73.07
+  },
+  "spirit-rat.png": {
+    "full": [
+      1152,
+      864
+    ],
+    "alpha_bbox": [
+      107,
+      132,
+      1052,
+      760
+    ],
+    "crop": [
+      99,
+      124,
+      1060,
+      768
+    ],
+    "crop_size": [
+      961,
+      644
+    ],
+    "opaque_pct": 20.83,
+    "semi_pct": 7.04,
+    "transparent_pct": 72.12
+  }
+}

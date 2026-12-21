@@ -1,0 +1,16 @@
+{
+  "name": "gujing-zhaoyao-demo",
+  "private": true,
+  "version": "0.3.0",
+  "description": "《古镜记：照妖录》三回点击解谜 Demo（嵩山石堂 / 李府夜阁 / 庐山别镜）",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "package:win": "npm run build && node scripts/package-windows.mjs"
+  },
+  "devDependencies": {
+    "vite": "^7.0.0"
+  }
+}
