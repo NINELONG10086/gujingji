@@ -3,6 +3,7 @@ import { MenuScene } from './scenes/MenuScene.js';
 import { LevelScene } from './scenes/LevelScene.js';
 import { LEVELS, DEFAULT_LEVEL_ID, getLevelById } from './data/levels/index.js';
 import { AudioSystem } from './systems/AudioSystem.js';
+import { ProgressSystem } from './systems/ProgressSystem.js';
 import { assetUrl } from './utils/assets.js';
 
 /**
@@ -13,12 +14,13 @@ import { assetUrl } from './utils/assets.js';
  */
 const app = document.querySelector('#app');
 const audio = new AudioSystem();
+const progress = new ProgressSystem({ levels: LEVELS });
 
 let currentScene = null;
 let sceneHost = null;
 let curtain = null;
 let swapping = false;
-let selectedLevelId = DEFAULT_LEVEL_ID;
+let selectedLevelId = progress.getFrontierLevel()?.id ?? DEFAULT_LEVEL_ID;
 
 function bootMarkup() {
   return `
@@ -57,17 +59,31 @@ function preloadFont() {
   return document.fonts.load('1em "Ma Shan Zheng"').catch(() => []);
 }
 
-function collectLevelSprites(level) {
+function collectSceneSprites(scene) {
   const paths = [];
-  for (const visitor of level.encounter?.visitors ?? []) {
+  for (const visitor of scene.visitors ?? []) {
     if (visitor.sprite?.normal) paths.push(visitor.sprite.normal);
     if (visitor.sprite?.awake) paths.push(visitor.sprite.awake);
   }
-  for (const resident of level.residents ?? []) {
+  for (const resident of scene.residents ?? []) {
     if (resident.sprite) paths.push(resident.sprite);
   }
-  for (const spirit of level.spirits ?? []) {
+  for (const spirit of scene.spirits ?? []) {
     if (spirit.sprite) paths.push(spirit.sprite);
+  }
+  return paths;
+}
+
+function collectLevelSprites(level) {
+  const paths = [
+    ...collectSceneSprites({
+      visitors: level.encounter?.visitors,
+      residents: level.residents,
+      spirits: level.spirits,
+    }),
+  ];
+  for (const scene of Object.values(level.scenes ?? {})) {
+    paths.push(...collectSceneSprites(scene));
   }
   return paths;
 }
@@ -82,6 +98,9 @@ async function boot() {
         level.images.mirror,
         level.images.mirrorAwake,
         ...(level.ending?.mirror ? [level.ending.mirror] : []),
+        ...Object.values(level.scenes ?? {})
+          .map((scene) => scene.background)
+          .filter(Boolean),
       ]),
     ),
   ];
@@ -100,10 +119,13 @@ async function boot() {
 }
 
 function createMenu() {
+  // 卷首与第一回共用同一首背景音乐
+  audio.setMusicAsset(LEVELS[0]?.music);
   return new MenuScene({
     container: sceneHost,
     audio,
     levels: LEVELS,
+    progress,
     initialLevelId: selectedLevelId,
     onStart: (level) => {
       selectedLevelId = level.id;
@@ -113,10 +135,21 @@ function createMenu() {
 }
 
 function createLevel(level) {
+  const nextLevel = progress.getNextLevel(level.id);
+  audio.setMusicAsset(level.music);
   return new LevelScene({
     container: sceneHost,
     level,
     audio,
+    nextLevel,
+    onComplete: (completedLevel) => {
+      progress.complete(completedLevel.id);
+      const next = progress.getNextLevel(completedLevel.id);
+      if (next) selectedLevelId = next.id;
+    },
+    onNext: (next) => {
+      if (next && progress.isUnlocked(next.id)) showLevel(next);
+    },
     onRestart: () => showLevel(level),
     onExit: () => showMenu(),
   });

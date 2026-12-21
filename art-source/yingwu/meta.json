@@ -1,0 +1,77 @@
+{
+  "cheng-xiong.png": {
+    "full": [
+      832,
+      1248
+    ],
+    "alpha_bbox": [
+      208,
+      74,
+      616,
+      1201
+    ],
+    "crop": [
+      200,
+      66,
+      624,
+      1209
+    ],
+    "crop_size": [
+      424,
+      1143
+    ],
+    "opaque_pct": 62.31,
+    "semi_pct": 2.98,
+    "transparent_pct": 34.71
+  },
+  "yingwu.png": {
+    "full": [
+      832,
+      1248
+    ],
+    "alpha_bbox": [
+      250,
+      120,
+      568,
+      1168
+    ],
+    "crop": [
+      242,
+      112,
+      576,
+      1176
+    ],
+    "crop_size": [
+      334,
+      1064
+    ],
+    "opaque_pct": 63.65,
+    "semi_pct": 4.6,
+    "transparent_pct": 31.75
+  },
+  "spirit-fox.png": {
+    "full": [
+      832,
+      1248
+    ],
+    "alpha_bbox": [
+      72,
+      246,
+      738,
+      1096
+    ],
+    "crop": [
+      64,
+      238,
+      746,
+      1104
+    ],
+    "crop_size": [
+      682,
+      866
+    ],
+    "opaque_pct": 42.16,
+    "semi_pct": 7.23,
+    "transparent_pct": 50.61
+  }
+}

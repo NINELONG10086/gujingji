@@ -19,31 +19,32 @@ import { escapeHtml } from '../utils/html.js';
  * - 管理关卡流程：入堂 → 调查 → 二更来客 → 镜中照见 → 定论 → 结局。
  */
 export class LevelScene {
-  constructor({ container, level, audio = null, onExit = null, onRestart = null }) {
+  constructor({
+    container,
+    level,
+    audio = null,
+    onExit = null,
+    onRestart = null,
+    onComplete = null,
+    onNext = null,
+    nextLevel = null,
+  }) {
     this.container = container;
     this.level = level;
     this.audio = audio;
     this.onExit = onExit;
     this.onRestart = onRestart;
+    this.onComplete = onComplete;
+    this.onNext = onNext;
+    this.nextLevel = nextLevel;
 
     this.clues = new ClueSystem(level.clues);
-    this.envDefs = level.hotspots.map((def) => ({ ...def, kind: 'environment' }));
-    this.residentDefs = (level.residents ?? []).map((def) => ({ ...def, kind: 'resident' }));
-    this.visitorDefs = (level.encounter?.visitors ?? []).map((def) => ({ ...def, kind: 'visitor' }));
-    this.spiritDefs = (level.spirits ?? []).map((def) => ({ ...def, kind: 'spirit' }));
-    this.hotspotDefs = new Map(
-      [...this.envDefs, ...this.residentDefs, ...this.visitorDefs, ...this.spiritDefs].map((def) => [
-        def.id,
-        def,
-      ]),
-    );
-    this.allSpotDefs = [
-      ...this.envDefs,
-      ...this.spiritDefs,
-      ...this.visitorDefs,
-      ...this.residentDefs,
-    ];
+    this.scenes = this.buildScenes();
+    this.initialSceneId = 'main';
+    this.activeSceneId = this.initialSceneId;
+    this.activeSceneDef = this.scenes[this.initialSceneId];
     this.hotspotEls = new Map();
+    this.activateSceneDefinitions(this.activeSceneDef);
 
     this.busy = false;
     this.introDone = false;
@@ -52,6 +53,7 @@ export class LevelScene {
     this.puzzleAnnounced = false;
     this.solved = false;
     this.traceMode = false;
+    this.returning = false;
     this.destroyed = false;
 
     this.toastTimers = new Set();
@@ -61,13 +63,17 @@ export class LevelScene {
     this.root = document.createElement('main');
     this.root.className = 'level-frame game-frame is-intro';
     this.root.dataset.level = level.id;
+    this.root.dataset.scene = this.activeSceneId;
     this.root.setAttribute('aria-label', `${level.chapter} · ${level.title}`);
     this.root.innerHTML = this.template();
     this.container.replaceChildren(this.root);
 
     this.sceneEl = this.root.querySelector('.scene');
+    this.sceneBgEl = this.root.querySelector('.scene__bg');
     this.spotsEl = this.root.querySelector('.spots');
     this.hudEl = this.root.querySelector('.scene-hud');
+    this.hudSubtitleEl = this.root.querySelector('[data-hud-subtitle]');
+    this.hudPlaceEl = this.root.querySelector('[data-hud-place]');
     this.dialogueEl = this.root.querySelector('.dialogue');
     this.lensEl = this.root.querySelector('.mirror-lens');
     this.flashEl = this.root.querySelector('[data-mirror-flash]');
@@ -87,10 +93,6 @@ export class LevelScene {
     this.toastStack = this.root.querySelector('.toast-stack');
     this.introEl = this.root.querySelector('[data-intro]');
     this.introBtn = this.root.querySelector('[data-action="enter"]');
-
-    this.root.querySelectorAll('[data-spot-id]').forEach((button) => {
-      this.hotspotEls.set(button.dataset.spotId, button);
-    });
 
     // 暗场期间，HUD 与调查点不可被键盘 / 指针触发
     this.hudEl.inert = true;
@@ -134,7 +136,9 @@ export class LevelScene {
     this.ending = new EndingOverlay({
       frame: this.root,
       level: this.level,
+      nextLevel: this.nextLevel,
       audio: this.audio,
+      onNext: () => this.onNext?.(this.nextLevel),
       onRestart: () => this.onRestart?.(),
       onExit: () => this.onExit?.(),
       onVisibilityChange: () => this.updateBackgroundInert(),
@@ -157,6 +161,7 @@ export class LevelScene {
 
     this.handleKeydownBound = (event) => this.handleKeydown(event);
     this.bind();
+    this.bindSpotButtons();
     this.syncSoundButton();
     this.syncControlStates();
     this.updateBackgroundInert();
@@ -164,11 +169,78 @@ export class LevelScene {
     this.refreshUI();
   }
 
+  /* ------------------------------ 场景定义 ------------------------------ */
+
+  /**
+   * 普通关卡只有一个主场景；终章可额外声明 scenes.dream 等旧梦场景。
+   * 主场景沿用顶层的 hotspots / residents / spirits / encounter.visitors。
+   */
+  buildScenes() {
+    const { level } = this;
+    const scenes = {
+      main: {
+        id: 'main',
+        background: level.images.background,
+        hotspots: level.hotspots ?? [],
+        residents: level.residents ?? [],
+        spirits: level.spirits ?? [],
+        visitors: level.encounter?.visitors ?? [],
+        subtitle: level.subtitle,
+        place: level.place,
+        objectives: level.objectives,
+      },
+    };
+
+    for (const [id, scene] of Object.entries(level.scenes ?? {})) {
+      scenes[id] = {
+        ...scene,
+        id,
+        background: scene.background ?? level.images.background,
+        hotspots: scene.hotspots ?? [],
+        residents: scene.residents ?? [],
+        spirits: scene.spirits ?? [],
+        visitors: scene.visitors ?? [],
+        subtitle: scene.subtitle ?? level.subtitle,
+        place: scene.place ?? level.place,
+        objectives: scene.objectives ?? level.objectives,
+      };
+    }
+    return scenes;
+  }
+
+  /** 只切换调查点数据；DOM 重建由 bindSpotButtons / enterScene 负责。 */
+  activateSceneDefinitions(scene) {
+    this.envDefs = (scene.hotspots ?? []).map((def) => ({ ...def, kind: 'environment' }));
+    this.residentDefs = (scene.residents ?? []).map((def) => ({ ...def, kind: 'resident' }));
+    this.visitorDefs = (scene.visitors ?? []).map((def) => ({ ...def, kind: 'visitor' }));
+    this.spiritDefs = (scene.spirits ?? []).map((def) => ({ ...def, kind: 'spirit' }));
+    this.hotspotDefs = new Map(
+      [...this.envDefs, ...this.residentDefs, ...this.visitorDefs, ...this.spiritDefs].map((def) => [
+        def.id,
+        def,
+      ]),
+    );
+    this.allSpotDefs = [
+      ...this.envDefs,
+      ...this.spiritDefs,
+      ...this.visitorDefs,
+      ...this.residentDefs,
+    ];
+  }
+
+  bindSpotButtons() {
+    this.hotspotEls.clear();
+    this.spotsEl.querySelectorAll('[data-spot-id]').forEach((button) => {
+      this.hotspotEls.set(button.dataset.spotId, button);
+      button.addEventListener('click', () => this.handleSpotClick(button.dataset.spotId));
+    });
+  }
+
   /* ------------------------------- 模板 ------------------------------- */
 
   template() {
     const { level } = this;
-    const background = assetUrl(level.images.background);
+    const background = assetUrl(this.activeSceneDef.background);
     const mirror = assetUrl(level.images.mirror);
     const mirrorAwake = assetUrl(level.images.mirrorAwake);
     const introLines = level.intro.lines
@@ -202,12 +274,16 @@ export class LevelScene {
             <h1>${escapeHtml(level.title)}</h1>
             <span class="hud-location__seal" aria-hidden="true">${escapeHtml(level.sealChar)}</span>
           </div>
-          <p class="hud-location__meta">${escapeHtml(level.subtitle)} <i></i> ${escapeHtml(level.place)}</p>
+          <p class="hud-location__meta">
+            <span data-hud-subtitle>${escapeHtml(this.activeSceneDef.subtitle)}</span>
+            <i></i>
+            <span data-hud-place>${escapeHtml(this.activeSceneDef.place)}</span>
+          </p>
           <div class="objective" role="status" aria-live="polite">
             <span class="objective__mark" data-objective-mark aria-hidden="true">寻</span>
             <div class="objective__body">
               <small>现下所求</small>
-              <p data-objective>${escapeHtml(level.objectives.explore)}</p>
+              <p data-objective>${escapeHtml(this.activeSceneDef.objectives.explore)}</p>
             </div>
           </div>
         </div>
@@ -371,10 +447,6 @@ export class LevelScene {
   bind() {
     this.introBtn.addEventListener('click', () => this.finishIntro());
 
-    this.hotspotEls.forEach((button, id) => {
-      button.addEventListener('click', () => this.handleSpotClick(id));
-    });
-
     this.traceBtn.addEventListener('click', () => {
       if (!this.canInteract()) return;
       this.setTraceMode(!this.traceMode);
@@ -419,6 +491,8 @@ export class LevelScene {
   }
 
   isPuzzleReady() {
+    // 旧梦取证场景里，即使线索已齐也先走「梦醒」流程，回到现世再开定论。
+    if (this.activeSceneDef?.returnScene) return false;
     return this.clues.hasAll(this.level.puzzle.required);
   }
 
@@ -572,6 +646,13 @@ export class LevelScene {
         this.clues.hasAll(this.level.encounter.trigger),
     );
 
+    const returnSceneId = this.activeSceneDef?.returnScene;
+    const shouldReturnToScene = Boolean(
+      returnSceneId &&
+        !this.returning &&
+        this.clues.hasAll(this.activeSceneDef.returnTrigger ?? []),
+    );
+
     const line = {
       speaker: action.speaker ?? '王勣',
       tone: this.toneForSpeaker(action.speaker),
@@ -585,6 +666,20 @@ export class LevelScene {
       this.refreshUI();
       this.playDialogue([line, ...this.level.encounter.lines], {
         onDone: () => this.finishEncounter(),
+      });
+      return;
+    }
+
+    if (shouldReturnToScene) {
+      this.returning = true;
+      this.setBusy(true);
+      this.refreshUI();
+      this.playDialogue([line, ...(this.activeSceneDef.returnLines ?? [])], {
+        onDone: () => {
+          this.returning = false;
+          this.setBusy(false);
+          this.enterScene(returnSceneId, { from: 'return' });
+        },
       });
       return;
     }
@@ -635,6 +730,13 @@ export class LevelScene {
     this.setBusy(false);
     this.audio?.event();
     const encounter = this.level.encounter;
+
+    // 终章：草堂问镜后直接转入独立旧梦场景
+    if (encounter.nextScene && this.scenes[encounter.nextScene]) {
+      this.enterScene(encounter.nextScene, { from: 'encounter' });
+      return;
+    }
+
     this.showToast({
       seal: encounter.toastSeal ?? '客',
       tone: 'event',
@@ -652,6 +754,51 @@ export class LevelScene {
         this.mirrorButton.focus({ preventScroll: true });
       }
     });
+  }
+
+  /** 关卡内切换场景：换背景、调查点、HUD 地点，但保留线索册与已得线索。 */
+  enterScene(sceneId, { from = 'switch' } = {}) {
+    const scene = this.scenes[sceneId];
+    if (!scene) return false;
+
+    if (this.mirror?.isActive) this.mirror.setActive(false, { silent: true });
+    if (this.traceMode) this.setTraceMode(false);
+
+    this.activeSceneId = sceneId;
+    this.activeSceneDef = scene;
+    this.activateSceneDefinitions(scene);
+
+    if (this.sceneBgEl) this.sceneBgEl.src = assetUrl(scene.background);
+    if (this.hudSubtitleEl) this.hudSubtitleEl.textContent = scene.subtitle;
+    if (this.hudPlaceEl) this.hudPlaceEl.textContent = scene.place;
+    this.root.dataset.scene = sceneId;
+    this.root.setAttribute(
+      'aria-label',
+      `${this.level.chapter} · ${this.level.title} · ${scene.place}`,
+    );
+
+    this.spotsEl.innerHTML = this.renderSpots();
+    this.bindSpotButtons();
+    this.refreshSpotStates();
+    this.syncControlStates();
+    this.updateBackgroundInert();
+    this.refreshUI();
+
+    this.root.classList.remove('is-scene-shift');
+    void this.root.offsetWidth;
+    this.root.classList.add('is-scene-shift');
+    window.setTimeout(() => this.root.classList.remove('is-scene-shift'), 900);
+
+    if (scene.enterToast) {
+      this.showToast({ tone: 'event', ...scene.enterToast });
+    }
+
+    requestAnimationFrame(() => {
+      if (!this.destroyed && this.mirrorButton && !this.mirrorButton.disabled) {
+        this.mirrorButton.focus({ preventScroll: true });
+      }
+    });
+    return true;
   }
 
   handleMirrorChange(active) {
@@ -727,6 +874,7 @@ export class LevelScene {
   handleSolved({ attempts, stamps = 1 }) {
     if (this.solved) return;
     this.solved = true;
+    this.onComplete?.(this.level);
     this.clearMirrorNudge();
     this.refreshUI();
     this.deduction.close({ immediate: true, force: true, restoreFocus: false });
@@ -770,7 +918,7 @@ export class LevelScene {
   }
 
   refreshUI() {
-    const objectives = this.level.objectives;
+    const objectives = this.activeSceneDef?.objectives ?? this.level.objectives;
     let stage = 'explore';
     let objectiveText = objectives.explore;
     let mark = '寻';

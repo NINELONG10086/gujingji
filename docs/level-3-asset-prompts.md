@@ -1,6 +1,7 @@
-# 终章「庐山别镜」素材 · AI 提示词清单
+# 旧终章「庐山别镜」素材 · AI 提示词清单（历史归档）
 
-对应概念设计：[level-3-concept.md](level-3-concept.md)。  
+对应旧概念设计：[level-3-concept.md](level-3-concept.md)。  
+编号说明：这是三回时期的终章素材清单；现行终章为第五回，设计见 [level-5-lushan-concept.md](level-5-lushan-concept.md)，新增旧梦素材见 [five-chapter-asset-prompts.md](five-chapter-asset-prompts.md)。  
 **状态**：以下 4 张素材均已交付并接入终章；原图、完整抠图与裁切记录保存在 `art-source/level-3/`。  
 本清单包含终章所需的 3 张 P0 素材与 1 张 P1 可选素材（空镜已实际采用）；背景音乐继续复用 `public/assets/audio/bgmusic.mp3`，本轮不生成音频。  
 实际交付规格：`lushan-cottage.png` 1344×756 RGB；`su-bin.png` 原 832×1248 灰底 → 裁切 394×1110 RGBA；`spirit-zizhen.png` 原 832×1248 → 裁切 672×1089 RGBA；`ancient-mirror-empty.png` 原 1024×1024 → 裁切 764×808 RGBA。

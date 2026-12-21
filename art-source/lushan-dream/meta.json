@@ -1,0 +1,27 @@
+{
+  "zhang-longju.png": {
+    "full": [
+      832,
+      1248
+    ],
+    "alpha_bbox": [
+      230,
+      68,
+      597,
+      1196
+    ],
+    "crop": [
+      222,
+      60,
+      605,
+      1204
+    ],
+    "crop_size": [
+      383,
+      1144
+    ],
+    "opaque_pct": 61.31,
+    "semi_pct": 3.7,
+    "transparent_pct": 34.99
+  }
+}

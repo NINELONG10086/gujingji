@@ -1,5 +1,5 @@
 /**
- * 第二回 · 李府夜阁
+ * 第三回 · 李府夜阁
  * ------------------------------------------------------------------
  * 剧情依据：《古镜记》广播剧「游历见闻 · 丰城李府」段落。
  * 三女黄昏入阁、灭灯与看不见的人说笑；王勣请李敬慎刻断东窗四棂，
@@ -9,8 +9,8 @@
  */
 export const LIFU_LEVEL = {
   id: 'lifu',
-  chapter: '第二回',
-  chapterLatin: 'CHAPTER II',
+  chapter: '第三回',
+  chapterLatin: 'CHAPTER III',
   title: '李府夜阁',
   subtitle: '丰城县 · 黄昏至一更',
   place: '李府阁子',
@@ -25,9 +25,10 @@ export const LIFU_LEVEL = {
     mirror: 'assets/objects/ancient-mirror.png',
     mirrorAwake: 'assets/objects/ancient-mirror-awake.png',
   },
+  music: 'assets/audio/lifu-attic.mp3',
 
   intro: {
-    chapter: '第二回',
+    chapter: '第三回',
     title: '李府夜阁',
     date: '丰城县 · 黄昏至一更',
     lines: [
@@ -480,7 +481,7 @@ export const LIFU_LEVEL = {
   },
 
   ending: {
-    kicker: '第二回 · 李府夜阁',
+    kicker: '第三回 · 李府夜阁',
     title: '夜阁天明',
     lines: [
       '镜光暴起，三只精怪无处遁形，先后僵伏在东墙壁孔之前。',
@@ -495,7 +496,7 @@ export const LIFU_LEVEL = {
       { name: '东墙墙脚', seal: '低', form: '硕鼠' },
     ],
     endSeal: '明',
-    endMark: '第二关 · 已通',
+    endMark: '第三关 · 已通',
     replayLabel: '再探阁子',
     exitLabel: '返回卷首',
   },

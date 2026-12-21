@@ -1,5 +1,25 @@
 import { escapeHtml } from '../utils/html.js';
 
+function shuffleOptions(options = []) {
+  const shuffled = [...options];
+  for (let index = shuffled.length - 1; index > 0; index -= 1) {
+    const swapIndex = Math.floor(Math.random() * (index + 1));
+    [shuffled[index], shuffled[swapIndex]] = [shuffled[swapIndex], shuffled[index]];
+  }
+  return shuffled;
+}
+
+/** 复制舞台并分别打乱每个目标的选项。 */
+function shuffleStage(stage) {
+  return {
+    ...stage,
+    targets: (stage.targets ?? []).map((target) => ({
+      ...target,
+      options: shuffleOptions(target.options ?? []),
+    })),
+  };
+}
+
 /**
  * DeductionPanel
  * ------------------------------------------------------------------
@@ -21,7 +41,7 @@ export class DeductionPanel {
     this.stages = [
       this.puzzle,
       ...(this.puzzle.followUp ? [this.puzzle.followUp] : []),
-    ];
+    ].map(shuffleStage);
     this.stageIndex = 0;
 
     this.isOpen = false;

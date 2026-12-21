@@ -2,21 +2,40 @@ import { VolumeDialog } from '../ui/VolumeDialog.js';
 import { assetUrl } from '../utils/assets.js';
 import { escapeHtml } from '../utils/html.js';
 
-const DEMO_VERSION = 'v0.3';
+const DEMO_VERSION = 'v0.6';
+
+const CHINESE_NUMBERS = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
+
+function chineseNumber(value) {
+  return CHINESE_NUMBERS[value] ?? String(value);
+}
 
 /**
  * MenuScene
  * ------------------------------------------------------------------
  * 卷首主菜单：氛围背景 + 标题 + 古镜主视觉 + 玩法说明。
- * 支持在卷首切换已开放的回目，选择后由 main.js 进入对应关卡。
+ * 支持在卷首切换已解锁回目；未解锁回目显示「未启」并禁用，选择后由 main.js 进入对应关卡。
  */
 export class MenuScene {
-  constructor({ container, audio = null, levels = [], initialLevelId = null, onStart = null }) {
+  constructor({
+    container,
+    audio = null,
+    levels = [],
+    progress = null,
+    initialLevelId = null,
+    onStart = null,
+  }) {
     this.container = container;
     this.audio = audio;
     this.levels = levels;
+    this.progress = progress;
     this.onStart = onStart;
-    this.level = this.levels.find((item) => item.id === initialLevelId) ?? this.levels[0];
+    this.level =
+      this.levels.find(
+        (item) => item.id === initialLevelId && this.isLevelUnlocked(item.id),
+      ) ??
+      this.levels.find((item) => this.isLevelUnlocked(item.id)) ??
+      this.levels[0];
 
     this.isGuideOpen = false;
     this.isStarting = false;
@@ -56,20 +75,32 @@ export class MenuScene {
     this.syncLevelView();
   }
 
+  isLevelUnlocked(levelId) {
+    return this.progress ? this.progress.isUnlocked(levelId) : true;
+  }
+
   chapterTabsTemplate() {
     return this.levels
       .map((level) => {
-        const active = level.id === this.level.id;
+        const unlocked = this.isLevelUnlocked(level.id);
+        const active = unlocked && level.id === this.level.id;
+        const tag = unlocked
+          ? level.menu?.tag
+            ? `<em>${escapeHtml(level.menu.tag)}</em>`
+            : ''
+          : '<em class="menu__chapter-lock">未启</em>';
         return `
           <button
-            class="menu__chapter-tab${active ? ' is-active' : ''}"
+            class="menu__chapter-tab${active ? ' is-active' : ''}${unlocked ? '' : ' is-locked'}"
             type="button"
             data-level-id="${escapeHtml(level.id)}"
             aria-pressed="${active}"
+            ${unlocked ? '' : 'disabled'}
+            ${unlocked ? '' : 'title="尚未解锁：通关上一回后开启"'}
           >
             <span class="menu__chapter-no">${escapeHtml(level.chapter)}</span>
             <span class="menu__chapter-name">${escapeHtml(level.title)}</span>
-            ${level.menu?.tag ? `<em>${escapeHtml(level.menu.tag)}</em>` : ''}
+            ${tag}
           </button>`;
       })
       .join('');
@@ -81,6 +112,13 @@ export class MenuScene {
     const mirror = assetUrl(level.images.mirror);
     const mirrorAwake = assetUrl(level.images.mirrorAwake);
     const menu = level.menu ?? {};
+    const unlockedLevels = this.levels.filter((item) => this.isLevelUnlocked(item.id));
+    const allUnlocked = unlockedLevels.length === this.levels.length;
+    const notice = allUnlocked
+      ? `全${chineseNumber(this.levels.length)}回已解锁`
+      : `已解锁 ${unlockedLevels.map((item) => item.chapter).join('、')} · 尚余 ${
+          this.levels.length - unlockedLevels.length
+        } 回`;
 
     return `
       <img class="menu__bg" data-menu-bg src="${background}" alt="" aria-hidden="true" draggable="false" />
@@ -131,7 +169,7 @@ export class MenuScene {
           </button>
         </div>
 
-        <p class="menu__notice">现已开放 ${escapeHtml(this.levels.map((item) => item.chapter).join('、'))} · 全三回</p>
+        <p class="menu__notice">${escapeHtml(notice)}</p>
       </section>
 
       <div class="menu__mirror" aria-hidden="true">
@@ -183,6 +221,8 @@ export class MenuScene {
             </div>
           </div>
 
+          <p class="guide__unlock">每通关一回，下一回自动解锁；卷末可直接进入下一关。</p>
+
           <div class="guide__keys" aria-label="操作方式">
             <span>鼠标点击</span>
             <span>Tab / Enter</span>
@@ -233,6 +273,10 @@ export class MenuScene {
     if (this.isGuideOpen || this.volumeDialog?.isOpen || this.isStarting) return;
     const next = this.levels.find((level) => level.id === levelId);
     if (!next || next.id === this.level.id) return;
+    if (!this.isLevelUnlocked(next.id)) {
+      this.audio?.deny?.();
+      return;
+    }
     this.level = next;
     this.syncLevelView();
     this.audio?.ensure();
@@ -266,7 +310,7 @@ export class MenuScene {
   }
 
   startGame() {
-    if (this.isStarting) return;
+    if (this.isStarting || !this.isLevelUnlocked(this.level.id)) return;
     this.isStarting = true;
     this.audio?.ensure();
     this.audio?.startMusic();

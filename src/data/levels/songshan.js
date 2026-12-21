@@ -25,6 +25,7 @@ export const SONGSHAN_LEVEL = {
     mirror: 'assets/objects/ancient-mirror.png',
     mirrorAwake: 'assets/objects/ancient-mirror-awake.png',
   },
+  music: 'assets/audio/songshan-hall.mp3',
 
   intro: {
     chapter: '第一回',

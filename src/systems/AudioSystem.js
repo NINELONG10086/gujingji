@@ -4,11 +4,11 @@ import { assetUrl } from '../utils/assets.js';
  * AudioSystem
  * ------------------------------------------------------------------
  * 声音分两层：
- * - 背景音乐：加载 public/assets/audio/bgmusic.mp3，循环播放，首次用户手势后淡入；
+ * - 背景音乐：按回目加载对应 `assets/audio/*.mp3`，循环播放，首次用户手势后淡入；
  * - 交互音效：以 Web Audio API 合成点击、得线索、古镜共鸣、错选与通关余韵。
  * 所有播放都在用户手势之后启动，避免浏览器自动播放限制。
  */
-const MUSIC_ASSET = 'assets/audio/bgmusic.mp3';
+const DEFAULT_MUSIC_ASSET = 'assets/audio/songshan-hall.mp3';
 const DEFAULT_MUSIC_VOLUME = 0.65;
 const DEFAULT_SFX_VOLUME = 0.9;
 const MUSIC_VOLUME_KEY = 'gujing-music-volume';
@@ -26,6 +26,7 @@ export class AudioSystem {
     this.master = null;
     this.noiseBuffer = null;
     this.music = null;
+    this.musicAsset = DEFAULT_MUSIC_ASSET;
     this.musicStarted = false;
     this.musicUnavailable = false;
     this.musicFadeTimer = 0;
@@ -160,11 +161,34 @@ export class AudioSystem {
     return this.sfxVolume;
   }
 
+  /**
+   * 切换当前回目的背景音乐。
+   * 卷首使用第一回的曲目；若音乐已经由用户手势启动，切曲后立即淡入新曲。
+   */
+  setMusicAsset(asset) {
+    const nextAsset = asset || DEFAULT_MUSIC_ASSET;
+    if (nextAsset === this.musicAsset) return this.musicAsset;
+
+    const wasStarted = this.musicStarted;
+    window.clearInterval(this.musicFadeTimer);
+    this.musicFadeTimer = 0;
+    if (this.music) {
+      this.music.pause();
+      this.music = null;
+    }
+
+    this.musicAsset = nextAsset;
+    this.musicStarted = false;
+    this.musicUnavailable = false;
+    if (wasStarted) this.startMusic();
+    return this.musicAsset;
+  }
+
   ensureMusic() {
     if (this.music || this.musicUnavailable) return this.music;
     if (typeof Audio === 'undefined') return null;
 
-    const music = new Audio(assetUrl(MUSIC_ASSET));
+    const music = new Audio(assetUrl(this.musicAsset || DEFAULT_MUSIC_ASSET));
     music.loop = true;
     music.preload = 'auto';
     music.volume = 0;

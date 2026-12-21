@@ -1,0 +1,77 @@
+{
+  "zhang-qi.png": {
+    "full": [
+      832,
+      1248
+    ],
+    "alpha_bbox": [
+      226,
+      76,
+      604,
+      1192
+    ],
+    "crop": [
+      218,
+      68,
+      612,
+      1200
+    ],
+    "crop_size": [
+      394,
+      1132
+    ],
+    "opaque_pct": 63.6,
+    "semi_pct": 3.37,
+    "transparent_pct": 33.03
+  },
+  "zhang-daughter.png": {
+    "full": [
+      832,
+      1248
+    ],
+    "alpha_bbox": [
+      248,
+      88,
+      577,
+      1174
+    ],
+    "crop": [
+      240,
+      80,
+      585,
+      1182
+    ],
+    "crop_size": [
+      345,
+      1102
+    ],
+    "opaque_pct": 64.71,
+    "semi_pct": 4.54,
+    "transparent_pct": 30.75
+  },
+  "spirit-rooster.png": {
+    "full": [
+      832,
+      1248
+    ],
+    "alpha_bbox": [
+      48,
+      260,
+      748,
+      1095
+    ],
+    "crop": [
+      40,
+      252,
+      756,
+      1103
+    ],
+    "crop_size": [
+      716,
+      851
+    ],
+    "opaque_pct": 38.46,
+    "semi_pct": 7.54,
+    "transparent_pct": 54.01
+  }
+}

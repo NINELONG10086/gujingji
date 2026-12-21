@@ -5,13 +5,24 @@ import { assetUrl } from '../utils/assets.js';
  * 通关卷末：
  * - 主视觉默认用显性古镜贴图，可由 ending.mirror 替换（终章使用空镜）；
  * - 真形以墨印文字揭示，不新增精怪立绘；
- * - 显示线索、照镜与落印统计，提供重开本回 / 返回卷首。
+ * - 显示线索、照镜与落印统计，提供下一关（非终章）/ 重开本回 / 返回卷首。
  */
 export class EndingOverlay {
-  constructor({ frame, level, audio = null, onRestart = null, onExit = null, onVisibilityChange = null }) {
+  constructor({
+    frame,
+    level,
+    nextLevel = null,
+    audio = null,
+    onNext = null,
+    onRestart = null,
+    onExit = null,
+    onVisibilityChange = null,
+  }) {
     this.frame = frame;
     this.level = level;
+    this.nextLevel = nextLevel;
     this.audio = audio;
+    this.onNext = onNext;
     this.onRestart = onRestart;
     this.onExit = onExit;
     this.onVisibilityChange = onVisibilityChange;
@@ -24,6 +35,7 @@ export class EndingOverlay {
     this.root.innerHTML = this.template();
     this.frame.appendChild(this.root);
 
+    this.nextBtn = this.root.querySelector('[data-ending="next"]');
     this.replayBtn = this.root.querySelector('[data-ending="replay"]');
     this.exitBtn = this.root.querySelector('[data-ending="exit"]');
     this.cluesEl = this.root.querySelector('[data-ending-clues]');
@@ -59,6 +71,17 @@ export class EndingOverlay {
           `<p class="ending__line" style="--i:${index}">${escapeHtml(line)}</p>`,
       )
       .join('');
+
+    const nextButton = this.nextLevel
+      ? `
+            <button class="ending__next" type="button" data-ending="next">
+              <span class="ending__next-text">
+                <small>下一关</small>
+                <strong>${escapeHtml(this.nextLevel.title)}</strong>
+              </span>
+              <i aria-hidden="true">→</i>
+            </button>`
+      : '';
 
     return `
       <div class="ending__bg" style="background-image:url('${background}')" aria-hidden="true"></div>
@@ -96,7 +119,8 @@ export class EndingOverlay {
             <div><span>古镜</span><strong data-ending-full>真形已照</strong></div>
           </div>
 
-          <div class="ending__actions">
+          <div class="ending__actions${this.nextLevel ? ' ending__actions--with-next' : ''}">
+            ${nextButton}
             <button class="ending__replay" type="button" data-ending="replay">
               <span>${escapeHtml(ending.replayLabel)}</span><i aria-hidden="true">↺</i>
             </button>
@@ -110,6 +134,10 @@ export class EndingOverlay {
   }
 
   bind() {
+    this.nextBtn?.addEventListener('click', () => {
+      this.audio?.click();
+      this.onNext?.();
+    });
     this.replayBtn.addEventListener('click', () => {
       this.audio?.click();
       this.onRestart?.();
@@ -137,7 +165,7 @@ export class EndingOverlay {
       if (this.isOpen) this.root.classList.add('is-open');
     });
     window.setTimeout(() => {
-      if (this.isOpen) this.replayBtn.focus({ preventScroll: true });
+      if (this.isOpen) (this.nextBtn ?? this.replayBtn).focus({ preventScroll: true });
     }, 900);
   }
 

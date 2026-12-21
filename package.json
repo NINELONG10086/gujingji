@@ -1,8 +1,8 @@
 {
   "name": "gujing-zhaoyao-demo",
   "private": true,
-  "version": "0.3.0",
-  "description": "《古镜记：照妖录》三回点击解谜 Demo（嵩山石堂 / 李府夜阁 / 庐山别镜）",
+  "version": "0.6.0",
+  "description": "《古镜记：照妖录》五回点击解谜 Demo（嵩山石堂 / 张琦夜啼 / 李府夜阁 / 鹦鹉旧事 / 庐山别镜）",
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
