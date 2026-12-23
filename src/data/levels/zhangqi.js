@@ -129,6 +129,7 @@ export const ZHANGQI_LEVEL = {
     {
       id: 'oldRooster',
       name: '戴冠郎',
+      capture: 'rooster',
       sprite: 'assets/objects/spirit-rooster.png',
       rect: { x: 22.0, y: 60.5, w: 13.0, h: 27.5 },
       mirror: {
@@ -218,8 +219,8 @@ export const ZHANGQI_LEVEL = {
     required: ['C01', 'C02', 'C03', 'C04'],
     kicker: '推镜定论',
     title: '戴冠夜啼',
-    lead: '夜哭的源头藏在女儿床下。请分别落印，定下戴冠郎的真形与藏身之处。',
-    initialFeedback: '请选定真形与藏身之处，再行落印。',
+    lead: '循羽已追到女儿床下。请落印，定下戴冠郎的真形。',
+    initialFeedback: '请选定戴冠郎真形，再行落印。',
     evidence: ['C01', 'C02', 'C03', 'C04'],
     targets: [
       {
@@ -234,20 +235,8 @@ export const ZHANGQI_LEVEL = {
           { id: 'xiao', label: '山魈', sub: '独足夜啼，出没山谷' },
         ],
       },
-      {
-        id: 'lair',
-        name: '藏身之处',
-        seal: '藏',
-        epithet: '夜哭所向 · 镜中一影',
-        options: [
-          { id: 'underbed', label: '女儿床下', sub: '床帷低垂，旧羽落尘' },
-          { id: 'coop', label: '张家鸡舍', sub: '空置数日，食槽已冷' },
-          { id: 'well', label: '院中古井', sub: '夜有回声，冷气上涌' },
-          { id: 'altar', label: '堂屋供桌', sub: '香火已冷，灯影摇动' },
-        ],
-      },
     ],
-    answer: { daiguan: 'rooster', lair: 'underbed' },
+    answer: { daiguan: 'rooster' },
     wrong: [
       '“戴冠”说的是鸡冠。张家的老雄鸡已数日不见，别把它认成山野妖怪。',
       '鸡舍空着，旧羽却落在女儿房门边；镜中那道影子也不在院井或供桌旁。',

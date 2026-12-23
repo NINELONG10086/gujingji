@@ -28,6 +28,12 @@ export const LUSHAN_LEVEL = {
   },
   music: 'assets/audio/lushan-cottage.mp3',
 
+  /** 终章送别：梦醒回到草堂后先排旧梦因果，两问落印后再合镜。 */
+  farewell: {
+    returnOrder: 'zizhenOrder',
+    afterSolved: 'mirrorClose',
+  },
+
   intro: {
     chapter: '第五回',
     title: '庐山别镜',

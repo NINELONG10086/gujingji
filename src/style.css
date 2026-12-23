@@ -5673,3 +5673,98 @@ button:disabled {
     opacity: 0;
   }
 }
+
+/* ==========================================================================
+   老狸定影结束回场景：缚狐 → 解缚狐 → 人形 → 消散
+   ========================================================================== */
+
+.spot__resolve {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: block;
+  pointer-events: none;
+}
+
+.resolve-img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: fill;
+  opacity: 0;
+  pointer-events: none;
+  user-select: none;
+  transition: opacity 2.4s ease;
+  filter:
+    brightness(0.98)
+    saturate(0.92)
+    contrast(1.04)
+    drop-shadow(0 0 0.85em rgba(110, 160, 255, 0.34))
+    drop-shadow(0 0.45em 0.8em rgba(0, 0, 0, 0.38));
+}
+
+.resolve-img--human {
+  object-fit: contain;
+  object-position: center bottom;
+  filter:
+    brightness(0.98)
+    saturate(0.9)
+    contrast(1.04)
+    drop-shadow(0 0 0.7em rgba(160, 190, 255, 0.24))
+    drop-shadow(0 0.45em 0.8em rgba(0, 0, 0, 0.34));
+}
+
+.spot.is-resolving {
+  pointer-events: none;
+}
+
+.spot.is-resolving .visitor-img--single {
+  display: none;
+}
+
+.spot.is-resolving .resolve-img--tied {
+  opacity: 1;
+  transition: none;
+}
+
+.spot.is-resolving.is-untied .resolve-img--tied {
+  opacity: 0;
+  transition: opacity 2.4s ease;
+}
+
+.spot.is-resolving.is-untied .resolve-img--untied {
+  opacity: 1;
+}
+
+.spot.is-resolving.is-humanizing .resolve-img--untied {
+  opacity: 0;
+}
+
+.spot.is-resolving.is-humanizing .resolve-img--human {
+  opacity: 1;
+}
+
+.spot.is-resolving.is-vanishing .resolve-img--human {
+  opacity: 0;
+  transition-duration: 2.9s;
+}
+
+.spot.is-resolving .spot__frame,
+.spot.is-resolving .spot__label,
+.spot.is-resolving .spot__halo,
+.spot.is-resolving .spot__sigil {
+  opacity: 0 !important;
+  transition: opacity 1s ease;
+}
+
+.spot.is-resolving::before {
+  opacity: 0 !important;
+  transition: opacity 1s ease;
+}
+
+.spot.is-dissolved {
+  display: none !important;
+}

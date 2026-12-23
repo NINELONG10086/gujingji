@@ -1,4 +1,5 @@
 import './style.css';
+import './capture.css';
 import { MenuScene } from './scenes/MenuScene.js';
 import { LevelScene } from './scenes/LevelScene.js';
 import { LEVELS, DEFAULT_LEVEL_ID, getLevelById } from './data/levels/index.js';

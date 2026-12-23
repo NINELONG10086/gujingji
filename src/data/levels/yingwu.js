@@ -21,7 +21,7 @@ export const YINGWU_LEVEL = {
     tag: '旧忆关',
   },
   images: {
-    background: 'assets/backgrounds/yingwu-house.png',
+    background: 'assets/backgrounds/yingwu-house-mirror.png',
     mirror: 'assets/objects/ancient-mirror.png',
     mirrorAwake: 'assets/objects/ancient-mirror-awake.png',
   },
@@ -42,7 +42,7 @@ export const YINGWU_LEVEL = {
   objectives: {
     explore: '细查旧忆，问明鹦鹉的来历',
     event: '旧镜逼问，且听鹦鹉自陈',
-    mirror: '拨动古镜，照见她的真形',
+    mirror: '轻点镜中被缚的老狸，解开缠住她的旧线',
     deduce: '关键线索已齐，打开线索册推镜定论',
     done: '醉歌已歇，旧忆归尘',
   },
@@ -69,11 +69,11 @@ export const YINGWU_LEVEL = {
       normal: {
         speaker: '王度',
         clueId: 'C03',
-        text: '桌上摆着一只陶酒壶和两只酒盏。旧客留下的行囊还搁在门边，积了薄尘；鹦鹉似乎不像是怕死，倒像在等一场迟来的酒。',
+        text: '桌上摆着一只旧镜匣，门边搁着旧客留下的行囊，积了薄尘；鹦鹉似乎不像是怕死，倒像在等一场迟来的酒。',
       },
       mirror: {
         speaker: '古镜',
-        text: '镜光照过酒盏，壶中酒面平静。这间旧宅里，最沉静的东西反倒不是酒，是那个早已认命的婢女。',
+        text: '镜光照过旧镜匣，匣中铜镜泛着冷光。这间旧宅里，最沉静的东西反倒不是酒，是那个早已认命的婢女。',
       },
     },
   ],
@@ -114,12 +114,17 @@ export const YINGWU_LEVEL = {
     {
       id: 'laoLi',
       name: '镜中老狸',
-      sprite: 'assets/objects/spirit-fox.png',
+      capture: 'fox',
+      sprite: 'assets/capture/fox/fox-tied.png',
+      resolve: {
+        untied: 'assets/objects/spirit-fox.png',
+        human: 'assets/objects/yingwu.png',
+      },
       rect: { x: 34.5, y: 45.0, w: 16.8, h: 38.0 },
       mirror: {
         speaker: '古镜',
         clueId: 'C04',
-        text: '镜光照出她的真形：一只灰白老狸伏在灯影里，长尾盘绕，双眼清明而疲倦。她仍在望着王度，求他把镜子收入匣中，许她以人形饮尽最后的酒。',
+        text: '镜光照出她的真形：一只灰白老狸伏在灯影里，长尾盘绕，双眼清明而疲倦。缠在她身上的红线一根根解开，五段旧忆也随之散去。',
       },
     },
   ],
@@ -150,7 +155,7 @@ export const YINGWU_LEVEL = {
       source: '酒案与行囊',
       essential: false,
       description:
-        '旧客的行囊积了薄尘；桌上摆着酒器，鹦鹉不像怕死，倒像在等一场酒。',
+        '旧客的行囊积了薄尘；桌上摆着旧镜匣，鹦鹉不像怕死，倒像在等一场酒。',
     },
     {
       id: 'C04',
@@ -169,11 +174,12 @@ export const YINGWU_LEVEL = {
    */
   encounter: {
     trigger: ['C01', 'C02'],
+    autoMirror: true,
     toastSeal: '旧',
     toastLabel: '镜中旧忆',
     toastTitle: '镜中老狸',
     toastDetail: '她自陈身世',
-    nudgeAria: '鹦鹉已自陈来历，请拨动古镜照见她的真形',
+    nudgeAria: '古镜已自动照见，轻点镜中被缚的老狸解开旧线',
     lines: [
       {
         speaker: '旁白',
@@ -183,7 +189,7 @@ export const YINGWU_LEVEL = {
       {
         speaker: '鹦鹉',
         tone: 'guest',
-        text: '我本是华山府君庙前长松下千岁老狸。府君追捕，我逃到河渭之间，做过陈思恭义女，嫁过柴华；后来逃到韩城，又被李无傲劫走，随他走了好几年，最后被留在程雄家。',
+        text: '我本是华山府君庙前长松下千岁老狸。府君追捕，我逃到河渭之间，做过人的义女，嫁过人，也被劫走过，最后被寄留在程雄家。',
       },
       {
         speaker: '王度',
@@ -198,7 +204,7 @@ export const YINGWU_LEVEL = {
       {
         speaker: '古镜',
         tone: 'mirror',
-        text: '镜面微冷。她的旧忆至此已尽，只差最后一眼真形。',
+        text: '镜面微冷。她的旧事像五根红线，一层层缠在身上。',
       },
     ],
   },
@@ -255,7 +261,7 @@ export const YINGWU_LEVEL = {
       '王度依她所求，将古镜收入匣中，又命人取酒。',
       '鹦鹉接过酒盏，一饮而尽；她起身起舞，唱着：“宝镜宝镜，哀哉予命！自我离形，而今几姓？”',
       '“生虽可乐，死必不伤。何为眷恋，守此一方！”',
-      '歌罢，她再拜于地，化作一只灰白老狸，伏在灯影里，已无声息。程雄与邻里惊惧无声，王度合上镜匣。',
+      '歌罢，她再拜于地。镜光里，她仍是鹦鹉的人形，没有再化作老狸，只最后望了一眼这间旧宅，便散作微尘。',
       '旧忆到此收束。镜面恢复清冷；王勣收回目光，山雾里已能望见庐山的轮廓。',
     ],
     truth: [

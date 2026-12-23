@@ -2,7 +2,7 @@ import { VolumeDialog } from '../ui/VolumeDialog.js';
 import { assetUrl } from '../utils/assets.js';
 import { escapeHtml } from '../utils/html.js';
 
-const DEMO_VERSION = 'v0.6';
+const DEMO_VERSION = 'v0.7';
 
 const CHINESE_NUMBERS = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
 

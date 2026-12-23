@@ -305,6 +305,7 @@ export const SONGSHAN_LEVEL = {
       {
         id: 'shanGong',
         name: '山公',
+        capture: 'shan',
         sprite: {
           normal: 'assets/objects/visitor-shan.png',
           awake: 'assets/objects/visitor-shan-awake.png',
@@ -324,6 +325,7 @@ export const SONGSHAN_LEVEL = {
       {
         id: 'maoSheng',
         name: '毛生',
+        capture: 'mao',
         sprite: {
           normal: 'assets/objects/visitor-mao.png',
           awake: 'assets/objects/visitor-mao-awake.png',

@@ -314,6 +314,27 @@ export class AudioSystem {
     this.tone({ freq: 460, endFreq: 560, type: 'sine', duration: 0.11, gain: 0.025 });
   }
 
+  /** 守宫拼图：图块贴着棋盘的木/石质感滑动声。 */
+  tileMove() {
+    if (this.muted) return;
+    this.tone({ freq: 205, endFreq: 148, type: 'triangle', duration: 0.13, gain: 0.02 });
+    this.noise({
+      duration: 0.15,
+      gain: 0.018,
+      filterType: 'bandpass',
+      freq: 760,
+      endFreq: 1420,
+      q: 0.78,
+    });
+  }
+
+  /** 守宫拼图：一块图终于滑进自己的位置时的轻响。 */
+  tileCorrect() {
+    if (this.muted) return;
+    this.tone({ freq: 587.33, type: 'sine', duration: 0.24, gain: 0.017 });
+    this.tone({ freq: 880, type: 'sine', start: 0.055, duration: 0.24, gain: 0.011 });
+  }
+
   deny() {
     if (this.muted) return;
     this.tone({ freq: 150, endFreq: 110, type: 'triangle', duration: 0.2, gain: 0.035 });

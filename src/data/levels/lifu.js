@@ -178,6 +178,7 @@ export const LIFU_LEVEL = {
     {
       id: 'highShadow',
       name: '高处的影子',
+      capture: 'gecko',
       sprite: 'assets/objects/spirit-gecko.png',
       rect: { x: 68.68, y: 22.0, w: 9.64, h: 20.02 },
       mirror: {
@@ -189,6 +190,7 @@ export const LIFU_LEVEL = {
     {
       id: 'wallShadow',
       name: '壁孔中的影子',
+      capture: 'weasel',
       sprite: 'assets/objects/spirit-weasel.png',
       rect: { x: 56.0, y: 44.0, w: 19.0, h: 17.48 },
       mirror: {
@@ -200,6 +202,7 @@ export const LIFU_LEVEL = {
     {
       id: 'lowShadow',
       name: '墙脚的影子',
+      capture: 'rat',
       sprite: 'assets/objects/spirit-rat.png',
       rect: { x: 64.0, y: 65.0, w: 17.0, h: 20.25 },
       mirror: {
@@ -370,114 +373,55 @@ export const LIFU_LEVEL = {
   puzzle: {
     required: ['C01', 'C02', 'C03', 'C04', 'C05', 'C06', 'C08', 'C09', 'C10'],
     kicker: '推镜定论',
-    title: '阁中三影',
-    lead: '镜光已照见东墙三处暗影。请先落印定下三影真形，再照三女所对。',
-    initialFeedback: '请分别选定三影真形，再行落印。',
-    evidence: ['C01', 'C02', 'C03', 'C08', 'C09', 'C10'],
+    title: '三女所对',
+    lead: '三影已定，再照三女。镜中三女各被哪一影引动？请分别落印。',
+    initialFeedback: '请分别选定三女所对之影，再行落印。',
+    evidence: ['C04', 'C05', 'C06', 'C08', 'C09', 'C10'],
+    evidenceLabel: '对应线索',
     targets: [
       {
-        id: 'high',
-        name: '东墙高处',
-        seal: '高',
-        epithet: '贴壁不动 · 四足张开',
+        id: 'eldest',
+        name: '大姐',
+        seal: '长',
+        epithet: '守灯空问',
         options: [
           { id: 'gecko', label: '守宫', sub: '贴壁伏行，断尾求生' },
           { id: 'weasel', label: '鼠狼', sub: '身形细长，夜入人家' },
           { id: 'rat', label: '硕鼠', sub: '肥硕穴居，门齿如凿' },
-          { id: 'xiao', label: '山魈', sub: '独足夜啼，出没山谷' },
         ],
       },
       {
-        id: 'mid',
-        name: '东墙壁孔',
-        seal: '中',
-        epithet: '破孔探首 · 细长一影',
+        id: 'second',
+        name: '二姐',
+        seal: '次',
+        epithet: '留茶待客',
         options: [
-          { id: 'weasel', label: '鼠狼', sub: '身形细长，夜入人家' },
           { id: 'rat', label: '硕鼠', sub: '肥硕穴居，门齿如凿' },
+          { id: 'weasel', label: '鼠狼', sub: '身形细长，夜入人家' },
           { id: 'gecko', label: '守宫', sub: '贴壁伏行，断尾求生' },
-          { id: 'fox', label: '千岁老狸', sub: '幻化人形，藏迹市井' },
         ],
       },
       {
-        id: 'low',
-        name: '东墙墙脚',
-        seal: '低',
-        epithet: '伏地不动 · 肥硕一团',
+        id: 'youngest',
+        name: '小妹',
+        seal: '幼',
+        epithet: '倦听夜闹',
         options: [
-          { id: 'rat', label: '硕鼠', sub: '肥硕穴居，门齿如凿' },
-          { id: 'gecko', label: '守宫', sub: '贴壁伏行，断尾求生' },
           { id: 'weasel', label: '鼠狼', sub: '身形细长，夜入人家' },
-          { id: 'xiao', label: '山魈', sub: '独足夜啼，出没山谷' },
+          { id: 'gecko', label: '守宫', sub: '贴壁伏行，断尾求生' },
+          { id: 'rat', label: '硕鼠', sub: '肥硕穴居，门齿如凿' },
         ],
       },
     ],
-    answer: { high: 'gecko', mid: 'weasel', low: 'rat' },
+    answer: { eldest: 'gecko', second: 'weasel', youngest: 'rat' },
     wrong: [
-      '镜中三影各有其形：高处那影四足贴壁，壁孔那影细长探首，墙脚那影肥硕伏地。莫只凭一时眼熟。',
-      '再想想它们的来处：守宫贴壁，鼠狼细长，硕鼠肥硕。把影子与身形对一对。',
-      '三处暗孔，从上到下，各有其主。翻一翻镜中线索，再落印不迟。',
+      '三影各应一女：一个问灯，一个留茶，一个嫌闹。先把三句话与三样痕迹对起来。',
+      '守宫尾尖有灯灰，鼠狼爪尖有茶渍，硕鼠木屑满墙脚——细看谁去过谁的席边。',
+      '大姐守着烛灯，二姐让着茶盏，小妹被啃噬声吵得困倦。莫把三影配错了人。',
     ],
-    successMessage: '镜光凝定，三影毕现。',
-    stamp: '照破',
-    submitLabel: '落印定论',
-    /**
-     * 第二层推理（本作新增的游戏化解读，原作未明写一一对应）：
-     * 三影定形后，再据三女各自的话与三影身边的痕迹，判断三女所对之影。
-     * 三女台词（C04–C06）与三影痕迹（C08–C10）共同构成对应证据。
-     */
-    followUp: {
-      kicker: '再推一层',
-      title: '三女所对',
-      lead: '三影已明，再照三女。镜中三女各被哪一影引动？请分别落印。',
-      evidenceLabel: '对应线索',
-      evidence: ['C04', 'C05', 'C06', 'C08', 'C09', 'C10'],
-      initialFeedback: '请分别选定三女所对之影，再行落印。',
-      targets: [
-        {
-          id: 'eldest',
-          name: '大姐',
-          seal: '长',
-          epithet: '守灯空问',
-          options: [
-            { id: 'gecko', label: '守宫', sub: '贴壁伏行，断尾求生' },
-            { id: 'weasel', label: '鼠狼', sub: '身形细长，夜入人家' },
-            { id: 'rat', label: '硕鼠', sub: '肥硕穴居，门齿如凿' },
-          ],
-        },
-        {
-          id: 'second',
-          name: '二姐',
-          seal: '次',
-          epithet: '留茶待客',
-          options: [
-            { id: 'rat', label: '硕鼠', sub: '肥硕穴居，门齿如凿' },
-            { id: 'weasel', label: '鼠狼', sub: '身形细长，夜入人家' },
-            { id: 'gecko', label: '守宫', sub: '贴壁伏行，断尾求生' },
-          ],
-        },
-        {
-          id: 'youngest',
-          name: '小妹',
-          seal: '幼',
-          epithet: '倦听夜闹',
-          options: [
-            { id: 'weasel', label: '鼠狼', sub: '身形细长，夜入人家' },
-            { id: 'gecko', label: '守宫', sub: '贴壁伏行，断尾求生' },
-            { id: 'rat', label: '硕鼠', sub: '肥硕穴居，门齿如凿' },
-          ],
-        },
-      ],
-      answer: { eldest: 'gecko', second: 'weasel', youngest: 'rat' },
-      wrong: [
-        '三影各应一女：一个问灯，一个留茶，一个嫌闹。先把三句话与三样痕迹对起来。',
-        '守宫尾尖有灯灰，鼠狼爪尖有茶渍，硕鼠木屑满墙脚——细看谁去过谁的席边。',
-        '大姐守着烛灯，二姐让着茶盏，小妹被啃噬声吵得困倦。莫把三影配错了人。',
-      ],
-      successMessage: '灯、茶、闹各有应声，三女所对尽明。',
-      stamp: '照应',
-      submitLabel: '落印定应',
-    },
+    successMessage: '灯、茶、闹各有应声，三女所对尽明。',
+    stamp: '照应',
+    submitLabel: '落印定应',
   },
 
   ending: {

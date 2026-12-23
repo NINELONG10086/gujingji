@@ -1,6 +1,7 @@
 import { ClueSystem } from '../systems/ClueSystem.js';
 import { DialogueSystem } from '../systems/DialogueSystem.js';
 import { MirrorSystem } from '../systems/MirrorSystem.js';
+import { CaptureOverlay } from '../ui/CaptureOverlay.js';
 import { ClueBook } from '../ui/ClueBook.js';
 import { DeductionPanel } from '../ui/DeductionPanel.js';
 import { EndingOverlay } from '../ui/EndingOverlay.js';
@@ -54,6 +55,7 @@ export class LevelScene {
     this.solved = false;
     this.traceMode = false;
     this.returning = false;
+    this.farewellOrderDone = false;
     this.destroyed = false;
 
     this.toastTimers = new Set();
@@ -130,6 +132,12 @@ export class LevelScene {
       clueSystem: this.clues,
       audio: this.audio,
       onSolved: (result) => this.handleSolved(result),
+      onVisibilityChange: () => this.updateBackgroundInert(),
+    });
+
+    this.capture = new CaptureOverlay({
+      frame: this.root,
+      audio: this.audio,
       onVisibilityChange: () => this.updateBackgroundInert(),
     });
 
@@ -387,12 +395,28 @@ export class LevelScene {
           def.flipX ? 'spot--mirrored' : '',
           isResident ? 'is-visible' : '',
           hasMirrorClue ? 'has-mirror-clue' : '',
+          def.capture ? 'has-capture' : '',
         ]
           .filter(Boolean)
           .join(' ');
         const visitorIndex = isVisitor ? this.visitorDefs.indexOf(def) : -1;
         const delay = isVisitor ? `;--delay:${visitorIndex * 0.2}s` : '';
         const style = `left:${def.rect.x}%;top:${def.rect.y}%;width:${def.rect.w}%;height:${def.rect.h}%${delay}`;
+        const resolveMarkup = def.resolve
+          ? `<span class="spot__resolve" aria-hidden="true">
+              <img class="resolve-img resolve-img--tied" src="${escapeHtml(
+                assetUrl(def.resolve.tied ?? def.sprite),
+              )}" alt="" draggable="false" />
+              <img class="resolve-img resolve-img--untied" src="${escapeHtml(
+                assetUrl(def.resolve.untied),
+              )}" alt="" draggable="false" />
+              ${def.resolve.human
+                ? `<img class="resolve-img resolve-img--human" src="${escapeHtml(
+                    assetUrl(def.resolve.human),
+                  )}" alt="" draggable="false" />`
+                : ''}
+            </span>`
+          : '';
 
         let figure = '';
         if (isVisitor) {
@@ -403,6 +427,7 @@ export class LevelScene {
         } else if (isResident || isSpirit) {
           figure = `<span class="spot__figure" aria-hidden="true">
               <img class="visitor-img visitor-img--normal visitor-img--single" src="${escapeHtml(assetUrl(def.sprite))}" alt="" draggable="false" />
+              ${resolveMarkup}
             </span>`;
         }
 
@@ -471,7 +496,8 @@ export class LevelScene {
       !this.leaveDialog.isOpen &&
       !this.volumeDialog.isOpen &&
       !this.deduction.isOpen &&
-      !this.clueBook.isOpen
+      !this.clueBook.isOpen &&
+      !this.capture?.isOpen
     );
   }
 
@@ -483,7 +509,8 @@ export class LevelScene {
         this.leaveDialog?.isOpen ||
         this.volumeDialog?.isOpen ||
         this.deduction?.isOpen ||
-        this.clueBook?.isOpen,
+        this.clueBook?.isOpen ||
+        this.capture?.isOpen,
     );
     const locked = !this.introDone || this.busy || overlayOpen;
     this.hudEl.inert = locked;
@@ -629,6 +656,23 @@ export class LevelScene {
     this.audio?.click();
     this.dismissHint();
 
+    // 镜中精怪 / 来客先完成定影小关卡；成功或跳过后才录入原有线索
+    if (
+      mode === 'mirror' &&
+      def.capture &&
+      action.clueId &&
+      !this.clues.has(action.clueId)
+    ) {
+      const opened = this.capture.open({
+        gameId: def.capture,
+        level: this.level,
+        subject: def.name,
+        kicker: '镜中定影',
+        onResolved: ({ skipped }) => this.finishCapture(def, action, skipped),
+      });
+      if (opened) return;
+    }
+
     if (action.clueId) {
       const { added, clue } = this.clues.collect(action.clueId);
       if (added && clue) {
@@ -688,6 +732,67 @@ export class LevelScene {
     this.playDialogue([line], { onDone: () => this.restoreSpotFocus(id) });
   }
 
+  /** 定影小关卡成功或跳过后，录入线索并继续原本的镜中反馈对白。 */
+  finishCapture(def, action, skipped = false) {
+    if (this.destroyed) return;
+
+    if (action.clueId) {
+      const { added, clue } = this.clues.collect(action.clueId);
+      if (added && clue) {
+        this.audio?.clue({ mirror: clue.category === 'mirror' });
+        this.showClueToast(clue);
+      }
+    }
+
+    this.refreshSpotStates();
+    this.refreshUI();
+
+    const line = {
+      speaker: action.speaker ?? '王勣',
+      tone: this.toneForSpeaker(action.speaker),
+      text: action.text,
+    };
+    this.playDialogue([line], { onDone: () => this.restoreSpotFocus(def.id) });
+    this.beginResolveEffect(def);
+    void skipped;
+  }
+
+  /**
+   * 老狸定影结束回到镜中后，依次演出：
+   * 被缚狐形 → 解缚狐形 → 鹦鹉人形 → 消散。
+   * 四张图都预置在同一个调查点里，只用 opacity 缓慢交叉。
+   */
+  beginResolveEffect(def) {
+    if (!def?.resolve) return;
+    const button = this.hotspotEls.get(def.id);
+    if (!button || button.classList.contains('is-resolving')) return;
+
+    if (document.activeElement === button) button.blur();
+    button.classList.add('is-resolving');
+    requestAnimationFrame(() => {
+      if (this.destroyed || !button.isConnected) return;
+      button.classList.add('is-untied');
+    });
+
+    window.setTimeout(() => {
+      if (this.destroyed || !button.isConnected) return;
+      button.classList.add('is-humanizing');
+    }, 2400);
+
+    window.setTimeout(() => {
+      if (this.destroyed || !button.isConnected) return;
+      button.classList.add('is-vanishing');
+    }, 4800);
+
+    window.setTimeout(() => {
+      if (this.destroyed || !button.isConnected) return;
+      button.classList.add('is-dissolved');
+      button.disabled = true;
+      button.hidden = true;
+      button.setAttribute('aria-hidden', 'true');
+    }, 7700);
+  }
+
   toneForSpeaker(speaker) {
     if (speaker === '古镜') return 'mirror';
     if (speaker === '旁白') return 'narrator';
@@ -713,7 +818,8 @@ export class LevelScene {
       this.ending.isOpen ||
       this.leaveDialog.isOpen ||
       this.deduction.isOpen ||
-      this.clueBook.isOpen
+      this.clueBook.isOpen ||
+      this.capture?.isOpen
     ) {
       return;
     }
@@ -747,6 +853,14 @@ export class LevelScene {
     this.refreshSpotStates();
     this.refreshUI();
     this.nudgeMirror();
+
+    if (this.level.encounter.autoMirror && this.mirror && !this.mirror.isActive) {
+      // 第四回：旧镜逼问落幕后自动切到镜中，让玩家直接看见被红绳缠住的老狸。
+      requestAnimationFrame(() => {
+        if (this.destroyed || !this.mirror || this.mirror.isActive || !this.introDone) return;
+        this.mirror.setActive(true);
+      });
+    }
 
     // 对白落幕后把焦点交给古镜，键盘玩家可以立刻拨镜
     requestAnimationFrame(() => {
@@ -798,6 +912,17 @@ export class LevelScene {
         this.mirrorButton.focus({ preventScroll: true });
       }
     });
+
+    // 终章梦醒回到草堂：先进入「归梦」送别，不打断其它关卡。
+    if (
+      from === 'return' &&
+      this.level.farewell?.returnOrder &&
+      !this.farewellOrderDone &&
+      !this.solved
+    ) {
+      this.openFarewellOrder();
+    }
+
     return true;
   }
 
@@ -862,13 +987,36 @@ export class LevelScene {
   }
 
   openDeduction() {
-    if (this.solved || this.deduction.isOpen) return;
+    if (this.solved || this.deduction.isOpen || this.capture.isOpen) return;
+
+    // 终章先完成「归梦」，再进入最后两问；若玩家取消过归梦，仍会从这里重新进入。
+    if (this.level.farewell?.returnOrder && !this.farewellOrderDone) {
+      if (this.openFarewellOrder()) return;
+    }
+
     this.dialogue.cancel();
     const opened = this.deduction.open({ fallbackFocus: this.bookBtn });
     if (!opened) {
       this.audio?.deny();
       this.openClueBook();
     }
+  }
+
+  openFarewellOrder() {
+    const gameId = this.level.farewell?.returnOrder;
+    if (!gameId || this.farewellOrderDone || this.capture.isOpen) return false;
+
+    return this.capture.open({
+      gameId,
+      level: this.level,
+      subject: '紫珍',
+      kicker: '终章送别',
+      skipLabel: '跳过归梦',
+      onResolved: () => {
+        this.farewellOrderDone = true;
+        this.openDeduction();
+      },
+    });
   }
 
   handleSolved({ attempts, stamps = 1 }) {
@@ -878,13 +1026,31 @@ export class LevelScene {
     this.clearMirrorNudge();
     this.refreshUI();
     this.deduction.close({ immediate: true, force: true, restoreFocus: false });
-    this.ending.open({
+
+    const endingPayload = {
       foundCount: this.clues.count(),
       totalCount: this.clues.total(),
       mirrorUses: this.mirror.activations,
       attempts,
       stamps,
-    });
+    };
+    const openEnding = () => this.ending.open(endingPayload);
+
+    // 终章在两问落印后，先完成「合镜」送别，再进入卷末。
+    const closeGameId = this.level.farewell?.afterSolved;
+    if (closeGameId) {
+      const opened = this.capture.open({
+        gameId: closeGameId,
+        level: this.level,
+        subject: '紫珍',
+        kicker: '终章送别',
+        skipLabel: '跳过合镜',
+        onResolved: openEnding,
+      });
+      if (opened) return;
+    }
+
+    openEnding();
   }
 
   /* ------------------------------ 界面刷新 ------------------------------ */
@@ -898,10 +1064,14 @@ export class LevelScene {
       const normalFound = Boolean(normalClueId && this.clues.has(normalClueId));
       const mirrorFound = Boolean(mirrorClueId && this.clues.has(mirrorClueId));
       const hasMirrorClue = Boolean(mirrorClueId);
+      const capturePending = Boolean(
+        def.capture && hasMirrorClue && !mirrorFound && this.mirror.isActive,
+      );
 
       button.classList.toggle('has-mirror-clue', hasMirrorClue);
       button.classList.toggle('is-normal-found', normalFound);
       button.classList.toggle('is-mirror-found', mirrorFound);
+      button.classList.toggle('is-capture-pending', capturePending);
 
       const hintEl = button.querySelector('[data-spot-hint]');
       if (!hintEl) return;
@@ -909,7 +1079,8 @@ export class LevelScene {
       let hintText = '轻点调查';
       if (this.mirror.isActive) {
         if (!hasMirrorClue) hintText = '镜中无痕';
-        else hintText = mirrorFound ? '已照见' : '镜中有异';
+        else if (capturePending) hintText = '镜中待定影';
+        else hintText = mirrorFound ? (def.capture ? '已定影' : '已照见') : '镜中有异';
       } else if (normalFound) {
         hintText = '已查明';
       }
@@ -1031,6 +1202,14 @@ export class LevelScene {
       return;
     }
 
+    if (this.capture.isOpen) {
+      if (key === 'Escape') {
+        event.preventDefault();
+        this.capture.handleEscape();
+      }
+      return;
+    }
+
     if (event.altKey || event.ctrlKey || event.metaKey) return;
 
     if (key === 'Escape') {
@@ -1080,6 +1259,8 @@ export class LevelScene {
       return;
     }
 
+    if (this.capture.isOpen) return;
+
     if (this.busy) {
       if (key === 'Enter' || key === ' ') {
         event.preventDefault();
@@ -1124,6 +1305,7 @@ export class LevelScene {
     this.dialogue.destroy();
     this.clueBook.destroy();
     this.deduction.destroy();
+    this.capture.destroy();
     this.ending.destroy();
     this.leaveDialog.destroy();
     this.volumeDialog.destroy();
